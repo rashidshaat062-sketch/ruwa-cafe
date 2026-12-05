@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgRv" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7EFE5" />
+      <stop offset="100%" stop-color="#DFC8AE" />
+    </linearGradient>
+    <linearGradient id="velvetGrad" x1="180" y1="190" x2="410" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9E1E2A" />
+      <stop offset="100%" stop-color="#6B101A" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgRv)" />
+  <ellipse cx="300" cy="442" rx="188" ry="56" fill="#FBF7F0" stroke="#DDD0BE" stroke-width="3" />
+  <ellipse cx="300" cy="436" rx="145" ry="40" fill="#F1E6D6" />
+  <!-- Cake wedge layers -->
+  <path d="M168 388 L372 418 L430 336 L428 205 L182 238 Z" fill="url(#velvetGrad)" />
+  <path d="M372 418 L430 336 L428 205 L370 250 Z" fill="#520B13" fill-opacity="0.7" />
+  <!-- Cream cheese frosting layers -->
+  <path d="M178 278 L371 302 L429 245 L429 259 L371 316 L176 292 Z" fill="#FFF9F0" />
+  <path d="M173 332 L371 358 L429 292 L429 306 L371 372 L171 346 Z" fill="#FFF9F0" />
+  <!-- Top frosting & curl -->
+  <path d="M182 238 C220 202 350 184 428 205 L370 250 C305 242 235 250 182 238 Z" fill="#FFFBF4" />
+  <path d="M275 210 C292 184 328 186 334 210 C318 220 292 222 275 210 Z" fill="#FFF6E8" stroke="#E8DAC5" stroke-width="2" />
+  <!-- Red velvet crumbs & raspberry -->
+  <circle cx="304" cy="196" r="13" fill="#B51E2E" />
+  <circle cx="242" cy="228" r="4" fill="#9E1E2A" />
+  <circle cx="352" cy="222" r="4.5" fill="#8A1723" />
+  <circle cx="255" cy="432" r="3.5" fill="#9E1E2A" />
+  <circle cx="272" cy="438" r="2.8" fill="#9E1E2A" />
+</svg>

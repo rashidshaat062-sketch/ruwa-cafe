@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgFruit" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F0E5" />
+      <stop offset="100%" stop-color="#E3CCA9" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgFruit)" />
+  <ellipse cx="300" cy="442" rx="188" ry="56" fill="#FBF7F0" stroke="#DDD0BE" stroke-width="3" />
+  <ellipse cx="300" cy="436" rx="145" ry="40" fill="#F1E6D6" />
+  <!-- Vanilla sponge cake -->
+  <path d="M168 386 L372 416 L428 334 L428 214 L182 244 Z" fill="#F8DF9D" />
+  <path d="M372 416 L428 334 L428 214 L370 258 Z" fill="#DFC078" />
+  <!-- Whipped cream & mango/strawberry filling -->
+  <path d="M176 286 L371 312 L428 250 L428 272 L371 334 L174 308 Z" fill="#FFFBF2" />
+  <path d="M174 306 L371 332 L428 270 L428 282 L371 344 L173 318 Z" fill="#F59F2A" />
+  <path d="M171 344 L372 372 L428 302 L428 318 L372 388 L170 360 Z" fill="#FFFBF2" />
+  <!-- Whipped top & fruit garnish -->
+  <path d="M182 244 C222 212 350 196 428 214 L370 258 C302 248 232 256 182 244 Z" fill="#FFFDF7" />
+  <!-- Strawberry & Mango cubes -->
+  <path d="M276 226 C276 206 302 198 308 218 C312 232 284 240 276 226 Z" fill="#D12C38" />
+  <rect x="316" y="206" width="22" height="20" rx="5" transform="rotate(14 327 216)" fill="#F7A523" />
+  <rect x="342" y="216" width="18" height="17" rx="4" transform="rotate(-12 351 224)" fill="#F28F1D" />
+  <path d="M292 204 C298 194 308 196 310 205" stroke="#5E8B45" stroke-width="3" stroke-linecap="round" />
+</svg>

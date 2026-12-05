@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgCake" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6EEE3" />
+      <stop offset="60%" stop-color="#EBDCCB" />
+      <stop offset="100%" stop-color="#DAC3A7" />
+    </linearGradient>
+    <linearGradient id="cakeBody" x1="190" y1="220" x2="400" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5E2" />
+      <stop offset="65%" stop-color="#F5DEB8" />
+      <stop offset="100%" stop-color="#DFB880" />
+    </linearGradient>
+    <linearGradient id="burntTop" x1="200" y1="175" x2="390" y2="255" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4B2513" />
+      <stop offset="55%" stop-color="#7B3E1D" />
+      <stop offset="100%" stop-color="#A85C2A" />
+    </linearGradient>
+    <linearGradient id="chocDrizzle" x1="250" y1="185" x2="365" y2="390" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#29140C" />
+      <stop offset="100%" stop-color="#4A2516" />
+    </linearGradient>
+    <filter id="plateShadow" x="95" y="395" width="410" height="120" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="15" />
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgCake)" />
+  <circle cx="470" cy="130" r="145" fill="#FFF9F1" fill-opacity="0.5" />
+  <ellipse cx="300" cy="450" rx="180" ry="44" fill="#3B2316" fill-opacity="0.22" filter="url(#plateShadow)" />
+  <!-- Ceramic plate -->
+  <ellipse cx="300" cy="422" rx="190" ry="62" fill="#FBF7F0" stroke="#DFD2C0" stroke-width="3" />
+  <ellipse cx="300" cy="416" rx="150" ry="44" fill="#F2E9DB" />
+  <!-- San Sebastian cheesecake wedge -->
+  <path d="M168 378 L368 410 L422 330 L420 218 L184 242 Z" fill="url(#cakeBody)" />
+  <!-- Dark caramelized edge -->
+  <path d="M368 410 L422 330 L420 218 L365 258 Z" fill="#9D592B" fill-opacity="0.55" />
+  <!-- Burnt top crust -->
+  <path d="M184 242 C215 210 345 186 420 218 C406 244 378 262 365 258 C302 246 232 252 184 242 Z" fill="url(#burntTop)" />
+  <!-- Glossy melted dark chocolate pour -->
+  <path d="M238 228 C278 214 338 216 376 232 C360 250 338 248 332 288 C328 320 315 316 310 278 C305 248 286 254 279 332 C275 376 258 372 255 316 C252 268 232 264 220 302 C210 330 198 310 206 270 Z" fill="url(#chocDrizzle)" />
+  <!-- Chocolate pool on plate -->
+  <ellipse cx="268" cy="402" rx="54" ry="13" fill="#2C160E" fill-opacity="0.92" />
+  <!-- Gloss highlight on chocolate -->
+  <path d="M264 236 C285 229 316 229 334 236" stroke="#855139" stroke-width="3" stroke-linecap="round" />
+  <path d="M266 280 V320" stroke="#7A4933" stroke-width="2.5" stroke-linecap="round" />
+</svg>

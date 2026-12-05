@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgSpanish" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7EFE4" />
+      <stop offset="55%" stop-color="#EADBC7" />
+      <stop offset="100%" stop-color="#D7C0A4" />
+    </linearGradient>
+    <linearGradient id="milkGrad" x1="300" y1="220" x2="300" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B6339" />
+      <stop offset="32%" stop-color="#C89364" />
+      <stop offset="68%" stop-color="#F5EAD8" />
+      <stop offset="100%" stop-color="#DFC4A2" />
+    </linearGradient>
+    <linearGradient id="espressoTop" x1="220" y1="175" x2="380" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3F2417" />
+      <stop offset="65%" stop-color="#6F4329" />
+      <stop offset="100%" stop-color="#A86D42" />
+    </linearGradient>
+    <filter id="softShadow" x="150" y="445" width="300" height="80" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgSpanish)" />
+  <circle cx="485" cy="115" r="145" fill="#FFF8EE" fill-opacity="0.45" />
+  <ellipse cx="300" cy="488" rx="115" ry="24" fill="#4A2E1D" fill-opacity="0.28" filter="url(#softShadow)" />
+  <rect x="175" y="455" width="250" height="36" rx="18" fill="#E8D8C3" stroke="#D1BA9D" stroke-width="2" />
+  <!-- Glass body -->
+  <path d="M214 148 H386 L362 460 C360 474 348 482 334 482 H266 C252 482 240 474 238 460 Z" fill="#FFFFFF" fill-opacity="0.34" stroke="#FFFDF9" stroke-opacity="0.85" stroke-width="3" />
+  <!-- Sweet milk & espresso cascade -->
+  <path d="M221 205 C258 214 340 198 379 208 L359 456 C357 468 347 474 334 474 H266 C253 474 243 468 241 456 Z" fill="url(#milkGrad)" />
+  <!-- Condensed milk ribbon -->
+  <path d="M242 430 C275 445 322 440 356 424 L359 456 C357 468 347 474 334 474 H266 C253 474 243 468 241 456 Z" fill="#FBF4E8" fill-opacity="0.88" />
+  <!-- Espresso pour swirl -->
+  <path d="M220 192 C255 182 342 184 380 194 L377 242 C345 268 308 228 286 276 C270 310 245 268 223 255 Z" fill="url(#espressoTop)" />
+  <!-- Ice cubes -->
+  <rect x="242" y="182" width="46" height="44" rx="10" transform="rotate(-12 265 204)" fill="#FFFFFF" fill-opacity="0.42" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" />
+  <rect x="304" y="176" width="48" height="44" rx="10" transform="rotate(14 328 198)" fill="#FFFFFF" fill-opacity="0.38" stroke="#FFFFFF" stroke-opacity="0.65" stroke-width="2" />
+  <rect x="275" y="218" width="44" height="42" rx="9" transform="rotate(6 297 239)" fill="#FFFFFF" fill-opacity="0.3" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1.8" />
+  <!-- Glass vertical ribs highlight -->
+  <line x1="252" y1="168" x2="262" y2="465" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round" />
+  <line x1="298" y1="168" x2="298" y2="468" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round" />
+  <line x1="346" y1="168" x2="338" y2="465" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="3" stroke-linecap="round" />
+  <!-- Subtle coffee beans beside coaster -->
+  <ellipse cx="152" cy="480" rx="14" ry="9" transform="rotate(-20 152 480)" fill="#4A2E1E" />
+  <path d="M142 482 C150 478 154 481 162 478" stroke="#23140D" stroke-width="1.8" stroke-linecap="round" />
+  <ellipse cx="445" cy="492" rx="13" ry="8.5" transform="rotate(24 445 492)" fill="#583623" />
+  <path d="M435 489 C443 493 447 490 455 495" stroke="#23140D" stroke-width="1.8" stroke-linecap="round" />
+</svg>

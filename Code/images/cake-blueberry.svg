@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgBlue" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6EFE6" />
+      <stop offset="100%" stop-color="#DFCBB5" />
+    </linearGradient>
+    <linearGradient id="berryGlaze" x1="180" y1="190" x2="415" y2="275" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A2759" />
+      <stop offset="100%" stop-color="#2D1640" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgBlue)" />
+  <ellipse cx="300" cy="442" rx="188" ry="56" fill="#FBF7F0" stroke="#DDD0BE" stroke-width="3" />
+  <ellipse cx="300" cy="436" rx="145" ry="40" fill="#F1E6D6" />
+  <!-- Biscuit crust base -->
+  <path d="M168 372 L372 402 L428 326 L428 344 L372 418 L168 388 Z" fill="#B57A42" />
+  <!-- Cream cheese body -->
+  <path d="M174 244 L370 264 L428 214 L428 326 L372 402 L168 372 Z" fill="#FFF8EB" />
+  <path d="M370 264 L428 214 L428 326 L372 402 Z" fill="#EFE2CB" />
+  <!-- Blueberry compote top & drips -->
+  <path d="M174 244 C215 212 350 198 428 214 L370 264 C302 254 226 258 174 244 Z" fill="url(#berryGlaze)" />
+  <path d="M210 248 C236 256 266 254 282 288 C294 314 310 262 332 264 C350 266 355 304 370 264 L174 244 Z" fill="#3B1D4E" />
+  <!-- Fresh blueberries -->
+  <circle cx="290" cy="216" r="14" fill="#3A4B8C" />
+  <circle cx="286" cy="212" r="4" fill="#6F85D6" fill-opacity="0.6" />
+  <circle cx="322" cy="220" r="12" fill="#2F3E78" />
+  <circle cx="318" cy="216" r="3.5" fill="#6F85D6" fill-opacity="0.55" />
+  <circle cx="306" cy="232" r="11" fill="#44579E" />
+</svg>

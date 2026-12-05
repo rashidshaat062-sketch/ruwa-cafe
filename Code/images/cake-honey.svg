@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgHoney" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7EFE3" />
+      <stop offset="100%" stop-color="#DFC4A0" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgHoney)" />
+  <ellipse cx="300" cy="442" rx="188" ry="56" fill="#FBF7F0" stroke="#DDD0BE" stroke-width="3" />
+  <ellipse cx="300" cy="436" rx="145" ry="40" fill="#F1E6D6" />
+  <!-- Multi-layer honey medovik wedge -->
+  <path d="M168 386 L372 416 L428 334 L428 212 L182 242 Z" fill="#C47D3B" />
+  <path d="M372 416 L428 334 L428 212 L370 256 Z" fill="#9E6029" />
+  <!-- Alternating sour cream honey layers -->
+  <path d="M180 264 L371 286 L428 232 L428 242 L371 296 L179 274 Z" fill="#FDF3DF" />
+  <path d="M177 292 L371 314 L428 258 L428 268 L371 324 L176 302 Z" fill="#FDF3DF" />
+  <path d="M174 320 L371 344 L428 284 L428 294 L371 354 L173 330 Z" fill="#FDF3DF" />
+  <path d="M171 348 L372 374 L428 310 L428 320 L372 384 L170 358 Z" fill="#FDF3DF" />
+  <!-- Golden toasted crumb top -->
+  <path d="M182 242 C222 208 350 192 428 212 L370 256 C304 246 234 254 182 242 Z" fill="#D4914B" />
+  <!-- Honey drizzle -->
+  <path d="M250 226 C285 218 338 220 364 232" stroke="#F5B942" stroke-width="5" stroke-linecap="round" />
+  <circle cx="290" cy="222" r="4" fill="#9E6029" />
+  <circle cx="318" cy="218" r="5" fill="#824E20" />
+  <circle cx="342" cy="226" r="3.5" fill="#9E6029" />
+</svg>

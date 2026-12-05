@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgColdBrew" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5EDE1" />
+      <stop offset="55%" stop-color="#E8D7C1" />
+      <stop offset="100%" stop-color="#D2B898" />
+    </linearGradient>
+    <linearGradient id="amberBrew" x1="300" y1="190" x2="300" y2="475" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#331B11" />
+      <stop offset="48%" stop-color="#6A3317" />
+      <stop offset="100%" stop-color="#A85220" />
+    </linearGradient>
+    <filter id="brewShadow" x="150" y="450" width="300" height="75" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="12" />
+    </filter>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgColdBrew)" />
+  <circle cx="135" cy="120" r="150" fill="#FFF9F0" fill-opacity="0.45" />
+  <ellipse cx="300" cy="492" rx="112" ry="22" fill="#2A1810" fill-opacity="0.32" filter="url(#brewShadow)" />
+  <!-- Walnut wooden coaster -->
+  <ellipse cx="300" cy="476" rx="118" ry="24" fill="#4A2E1E" />
+  <ellipse cx="300" cy="470" rx="114" ry="20" fill="#633F2A" stroke="#7E5238" stroke-width="2" />
+  <!-- Crystal tumbler -->
+  <path d="M210 175 H390 L370 454 C368 468 356 476 342 476 H258 C244 476 232 468 230 454 Z" fill="#FFFFFF" fill-opacity="0.28" stroke="#FFFDF9" stroke-opacity="0.85" stroke-width="3" />
+  <!-- Amber cold brew liquid -->
+  <path d="M217 228 C255 236 345 236 383 228 L366 451 C364 463 354 469 342 469 H258 C246 469 236 463 234 451 Z" fill="url(#amberBrew)" />
+  <!-- Dehydrated blood-orange wheel resting inside top -->
+  <g transform="translate(324 218) rotate(18)">
+    <circle cx="0" cy="0" r="54" fill="#B53D1E" stroke="#6E200E" stroke-width="4" />
+    <circle cx="0" cy="0" r="46" fill="#D4572A" />
+    <path d="M0 -42 L10 -8 L40 -14 L14 6 L28 36 L0 14 L-28 36 L-14 6 L-40 -14 L-10 -8 Z" fill="#F09457" fill-opacity="0.45" />
+  </g>
+  <!-- Clear floating ice cubes -->
+  <rect x="234" y="210" width="52" height="50" rx="11" transform="rotate(-14 260 235)" fill="#FFFFFF" fill-opacity="0.34" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2" />
+  <rect x="284" y="246" width="48" height="46" rx="10" transform="rotate(10 308 269)" fill="#FFFFFF" fill-opacity="0.26" stroke="#FFFFFF" stroke-opacity="0.58" stroke-width="2" />
+  <!-- Glass rim highlight -->
+  <ellipse cx="300" cy="175" rx="90" ry="12" stroke="#FFFFFF" stroke-opacity="0.8" stroke-width="2.5" fill="#FFFFFF" fill-opacity="0.12" />
+  <line x1="242" y1="195" x2="255" y2="458" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" />
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none">
+  <defs>
+    <linearGradient id="bgPist" x1="0" y1="0" x2="600" y2="600" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F0E4" />
+      <stop offset="100%" stop-color="#D9C7AA" />
+    </linearGradient>
+    <linearGradient id="pistSponge" x1="170" y1="220" x2="415" y2="410" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#87A668" />
+      <stop offset="100%" stop-color="#5E7B43" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bgPist)" />
+  <ellipse cx="300" cy="442" rx="188" ry="56" fill="#FBF7F0" stroke="#DDD0BE" stroke-width="3" />
+  <ellipse cx="300" cy="436" rx="145" ry="40" fill="#F1E6D6" />
+  <!-- Pistachio sponge wedge -->
+  <path d="M168 386 L372 416 L428 334 L428 214 L182 244 Z" fill="url(#pistSponge)" />
+  <path d="M372 416 L428 334 L428 214 L370 258 Z" fill="#4D6835" />
+  <!-- Saffron cream layer -->
+  <path d="M175 304 L371 330 L428 268 L428 286 L371 348 L173 322 Z" fill="#FBE3A4" />
+  <!-- Saffron milk glaze top -->
+  <path d="M182 244 C222 212 350 196 428 214 L370 258 C302 248 232 256 182 244 Z" fill="#F6CA66" />
+  <path d="M220 248 C252 258 272 250 286 286 C298 314 316 258 342 262 L370 258 L182 244 Z" fill="#F0BA4B" />
+  <!-- Crushed pistachio & saffron threads -->
+  <ellipse cx="288" cy="224" rx="7" ry="4" fill="#6F944A" />
+  <ellipse cx="315" cy="218" rx="8" ry="4.5" fill="#5D7E3B" />
+  <ellipse cx="336" cy="228" rx="6" ry="3.5" fill="#7CA155" />
+  <path d="M298 228 L312 224" stroke="#B8311D" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M318 228 L328 223" stroke="#B8311D" stroke-width="2.5" stroke-linecap="round" />
+</svg>
