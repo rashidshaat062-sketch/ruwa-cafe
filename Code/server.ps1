@@ -10,7 +10,7 @@ $DataFile = Join-Path $DataDir "cafe-data.json"
 if (-not (Test-Path $DataDir)) {
   New-Item -ItemType Directory -Path $DataDir -Force | Out-Null
 }
-
+cod
 function Read-CafeData {
   if (-not (Test-Path $DataFile)) {
     return @{
@@ -206,7 +206,7 @@ try {
       }
 
       # Static file serving
-      if ($path -eq "/") { $path = "/cod.html" }
+      if ($path -eq "/") { $path = "/index.html" }
       $relPath = $path.TrimStart("/").Replace("/", [System.IO.Path]::DirectorySeparatorChar)
       $fullRoot = [System.IO.Path]::GetFullPath($RootDir)
       $fullTarget = [System.IO.Path]::GetFullPath((Join-Path $fullRoot $relPath))
