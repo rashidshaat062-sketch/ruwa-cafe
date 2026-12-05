@@ -21,9 +21,12 @@
 
   const canUseHttpApi =
     global.location &&
-    (global.location.protocol === "http:" || global.location.protocol === "https:");
+    (global.location.protocol === "http:" ||
+      global.location.protocol === "https:");
 
-  let serverAvailable = null;
+  // بعد أي فشل نعيد المحاولة بعد 3 ثواني بدل تعطيل السيرفر نهائياً
+  let serverDownUntil = 0;
+  let lastApiError = "";
   let channel = null;
 
   try {
@@ -86,7 +89,10 @@
   }
 
   function normalizeIdentifier(val) {
-    return String(val || "").trim().toLowerCase().replace(/\s+/g, "");
+    return String(val || "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "");
   }
 
   function sanitizeUser(user) {
@@ -102,21 +108,34 @@
         headers: { "Content-Type": "application/json" },
         ...options,
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      serverAvailable = true;
-      return await res.json();
-    } catch {
-      if (serverAvailable === null) {
-        serverAvailable = false;
+      if (!res.ok) {
+        let detail = "";
+        try {
+          detail = (await res.text()).slice(0, 200);
+        } catch {
+          // تجاهل
+        }
+        throw new Error(`HTTP ${res.status} ${url} ${detail}`);
       }
+      serverDownUntil = 0;
+      lastApiError = "";
+      return await res.json();
+    } catch (err) {
+      lastApiError = String((err && err.message) || err);
+      serverDownUntil = Date.now() + 3000;
+      if (global.console) console.warn("[RuwaStore] API error:", lastApiError);
       return null;
     }
   }
 
   async function getState() {
-    if (canUseHttpApi && serverAvailable !== false) {
+    if (canUseHttpApi && Date.now() >= serverDownUntil) {
       const remote = await apiRequest("/api/state", { method: "GET" });
-      if (remote && Array.isArray(remote.orders) && Array.isArray(remote.reservations)) {
+      if (
+        remote &&
+        Array.isArray(remote.orders) &&
+        Array.isArray(remote.reservations)
+      ) {
         writeLocal(ORDERS_KEY, remote.orders);
         writeLocal(RESERVATIONS_KEY, remote.reservations);
         if (Array.isArray(remote.users)) {
@@ -173,12 +192,13 @@
     const duplicate = users.find(
       (u) =>
         normalizeIdentifier(u.phone) === cleanPhone ||
-        (cleanEmail && normalizeIdentifier(u.email) === cleanEmail)
+        (cleanEmail && normalizeIdentifier(u.email) === cleanEmail),
     );
     if (duplicate) {
       return {
         ok: false,
-        error: "يوجد حساب مسجل مسبقاً بهذا الجوال أو البريد. جرّب تسجيل الدخول أو استعادة الحساب.",
+        error:
+          "يوجد حساب مسجل مسبقاً بهذا الجوال أو البريد. جرّب تسجيل الدخول أو استعادة الحساب.",
       };
     }
 
@@ -222,16 +242,22 @@
     const user = users.find(
       (u) =>
         normalizeIdentifier(u.phone) === idNorm ||
-        (u.email && normalizeIdentifier(u.email) === idNorm)
+        (u.email && normalizeIdentifier(u.email) === idNorm),
     );
 
     if (!user) {
-      return { ok: false, error: "لم نجد حساباً بهذا الرقم أو البريد الإلكتروني." };
+      return {
+        ok: false,
+        error: "لم نجد حساباً بهذا الرقم أو البريد الإلكتروني.",
+      };
     }
 
     const enteredHash = await hashSecret(password);
     if (user.passwordHash !== enteredHash) {
-      return { ok: false, error: "كلمة المرور غير صحيحة. يمكنك استخدام استعادة الحساب." };
+      return {
+        ok: false,
+        error: "كلمة المرور غير صحيحة. يمكنك استخدام استعادة الحساب.",
+      };
     }
 
     setCurrentSession(user.id);
@@ -240,9 +266,14 @@
 
   async function recoverUser({ identifier, recoveryCode, newPassword }) {
     const idNorm = normalizeIdentifier(identifier);
-    const codeNorm = String(recoveryCode || "").trim().toUpperCase();
+    const codeNorm = String(recoveryCode || "")
+      .trim()
+      .toUpperCase();
     if (!idNorm || !codeNorm || !newPassword) {
-      return { ok: false, error: "أدخل الجوال/البريد، كود الاستعادة، وكلمة المرور الجديدة." };
+      return {
+        ok: false,
+        error: "أدخل الجوال/البريد، كود الاستعادة، وكلمة المرور الجديدة.",
+      };
     }
 
     const latest = await getState();
@@ -250,7 +281,7 @@
     const user = users.find(
       (u) =>
         normalizeIdentifier(u.phone) === idNorm ||
-        (u.email && normalizeIdentifier(u.email) === idNorm)
+        (u.email && normalizeIdentifier(u.email) === idNorm),
     );
 
     if (!user) {
@@ -263,7 +294,9 @@
 
     const nextHash = await hashSecret(newPassword);
     const updatedUsers = readLocal(USERS_KEY).map((u) =>
-      u.id === user.id ? { ...u, passwordHash: nextHash, updatedAt: new Date().toISOString() } : u
+      u.id === user.id
+        ? { ...u, passwordHash: nextHash, updatedAt: new Date().toISOString() }
+        : u,
     );
     writeLocal(USERS_KEY, updatedUsers);
     setCurrentSession(user.id);
@@ -282,7 +315,9 @@
 
   async function updateUserProfile(userId, patch) {
     const users = readLocal(USERS_KEY).map((u) =>
-      u.id === userId ? { ...u, ...patch, updatedAt: new Date().toISOString() } : u
+      u.id === userId
+        ? { ...u, ...patch, updatedAt: new Date().toISOString() }
+        : u,
     );
     writeLocal(USERS_KEY, users);
     notifyPeers("users_updated");
@@ -344,7 +379,9 @@
 
   async function updateOrderStatus(orderId, status) {
     const orders = readLocal(ORDERS_KEY).map((o) =>
-      o.id === orderId ? { ...o, status, updatedAt: new Date().toISOString() } : o
+      o.id === orderId
+        ? { ...o, status, updatedAt: new Date().toISOString() }
+        : o,
     );
     writeLocal(ORDERS_KEY, orders);
     notifyPeers("orders_updated");
@@ -360,7 +397,7 @@
 
   async function clearCompletedOrders() {
     const remaining = readLocal(ORDERS_KEY).filter(
-      (o) => o.status !== "completed" && o.status !== "cancelled"
+      (o) => o.status !== "completed" && o.status !== "cancelled",
     );
     writeLocal(ORDERS_KEY, remaining);
     notifyPeers("orders_updated");
@@ -403,7 +440,9 @@
 
   async function updateReservationStatus(resId, status) {
     const reservations = readLocal(RESERVATIONS_KEY).map((r) =>
-      r.id === resId ? { ...r, status, updatedAt: new Date().toISOString() } : r
+      r.id === resId
+        ? { ...r, status, updatedAt: new Date().toISOString() }
+        : r,
     );
     writeLocal(RESERVATIONS_KEY, reservations);
     notifyPeers("reservations_updated");
@@ -450,6 +489,7 @@
     ORDER_STATUS_LABELS,
     RESERVATION_STATUS_LABELS,
     getState,
+    getLastError: () => lastApiError,
     getCurrentUser,
     registerUser,
     loginUser,
