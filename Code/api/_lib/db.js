@@ -27,6 +27,7 @@ async function readData() {
     orders: Array.isArray(d.orders) ? d.orders : [],
     reservations: Array.isArray(d.reservations) ? d.reservations : [],
     users: Array.isArray(d.users) ? d.users : [],
+    unavailableIds: Array.isArray(d.unavailableIds) ? d.unavailableIds : [],
   };
 }
 

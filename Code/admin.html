@@ -34,7 +34,7 @@
 
         <button type="button" class="icon-pill gold" id="demo-order-btn">+ طلب تجريبي</button>
 
-        <a href="cod.html" target="_blank" class="icon-pill link-pill">فتح موقع العملاء ↗</a>
+        <a href="index.html" target="_blank" class="icon-pill link-pill">فتح موقع العملاء ↗</a>
       </div>
     </div>
   </header>
@@ -60,6 +60,9 @@
       </article>
     </section>
 
+    <!-- Top Selling Strip -->
+    <section class="top-sellers-bar hidden" id="top-sellers-bar" aria-label="الأصناف الأكثر طلباً"></section>
+
     <!-- View Switcher + Search -->
     <section class="toolbar">
       <div class="view-tabs" role="tablist" aria-label="أقسام الإدارة">
@@ -70,6 +73,10 @@
         <button type="button" class="view-tab" data-view="reservations" role="tab" aria-selected="false">
           حجوزات الطاولات
           <span class="tab-count" id="tab-res-count">0</span>
+        </button>
+        <button type="button" class="view-tab" data-view="availability" role="tab" aria-selected="false">
+          توفر الأصناف
+          <span class="tab-count" id="tab-unavail-count">0</span>
         </button>
       </div>
 
@@ -96,7 +103,7 @@
       <div class="empty-board hidden" id="empty-orders">
         <div class="empty-icon">☕</div>
         <h3>لا توجد طلبات مطابقة حالياً</h3>
-        <p>أي طلب يُرسَل من صفحة العملاء (<a href="cod.html" target="_blank">cod.html</a>) سيظهر هنا فوراً مع تنبيه صوتي، أو يمكنك تجربة زر <strong>+ طلب تجريبي</strong> بالأعلى.</p>
+        <p>أي طلب يُرسَل من صفحة العملاء (<a href="index.html" target="_blank">index.html</a>) سيظهر هنا فوراً مع تنبيه صوتي، أو يمكنك تجربة زر <strong>+ طلب تجريبي</strong> بالأعلى.</p>
       </div>
     </section>
 
@@ -109,6 +116,11 @@
         <h3>لا توجد حجوزات طاولات بعد</h3>
         <p>عند إرسال أي حجز طاولة من صفحة العملاء سيظهر هنا فوراً بكامل تفاصيله.</p>
       </div>
+    </section>
+
+    <!-- Availability View -->
+    <section id="availability-view" class="hidden">
+      <div class="availability-grid" id="availability-grid"></div>
     </section>
   </main>
 

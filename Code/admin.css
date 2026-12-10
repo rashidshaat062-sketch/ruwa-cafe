@@ -548,3 +548,75 @@ body {
     width: 100%;
   }
 }
+
+.top-sellers-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.8rem 1.15rem;
+  margin-bottom: 1.25rem;
+}
+
+.top-seller-pill {
+  background: var(--caramel-soft);
+  color: var(--roast);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.availability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.9rem;
+}
+
+.avail-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.avail-card.sold-out {
+  border-color: rgba(161, 68, 58, 0.45);
+  background: #fdf6f5;
+}
+
+.avail-card strong {
+  display: block;
+  font-size: 0.95rem;
+}
+
+.avail-card small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.act-btn.print {
+  flex: 0 0 auto;
+  min-width: auto;
+  background: #ece4d8;
+  color: var(--espresso);
+}
+
+@media (max-width: 960px) {
+  .availability-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .availability-grid {
+    grid-template-columns: 1fr;
+  }
+}

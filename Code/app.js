@@ -252,6 +252,37 @@ const ORIGINS = {
 
 const STORAGE_CART_KEY = "ruwa_cafe_cart_v1";
 
+// باقات الجمعات والمناسبات
+const PACK_ITEMS = [
+  {
+    id: "pack-meeting-coffee",
+    name: "بوكس قهوة الاجتماعات",
+    desc: "دلة حافظة للحرارة تكفي 8–10 أشخاص مع أكواب وملاعق وسكر.",
+    includes: ["لتر ونصف قهوة مقطرة أو أمريكانو", "10 أكواب ورقية فاخرة", "حليب وسكر مغلف"],
+    price: 85,
+    icon: "☕",
+    image: "images/story-v60.jpg",
+  },
+  {
+    id: "pack-morning",
+    name: "بوكس صباح رُواء",
+    desc: "مثالي لفطور المكتب أو جمعة الصباح مع المخبوزات الطازجة.",
+    includes: ["دلة قهوة مختصة (8 أكواب)", "6 كرواسون زبدة فرنسي طازج", "صوص شوكولاتة ومربى"],
+    price: 135,
+    icon: "🥐",
+    image: "images/menu-croissant.jpg",
+  },
+  {
+    id: "pack-celebration",
+    name: "بوكس الاحتفال الكبير",
+    desc: "تجهيز متكامل لأعياد الميلاد والمناسبات السعيدة.",
+    includes: ["كيكة كاملة 8 قطع من اختيارك", "دلة قهوة مختصة (8 أكواب)", "شموع وعبارة تهنئة مجاناً"],
+    price: 220,
+    icon: "🎂",
+    image: "images/menu-cheesecake.svg",
+  },
+];
+
 const state = {
   category: "all",
   search: "",
@@ -261,7 +292,11 @@ const state = {
   cart: loadCart(),
   fulfillment: "pickup", // "pickup" | "delivery"
   promoApplied: false,
+  redeemPoints: false,
   activeOrderId: null,
+  unavailableIds: [],
+  quiz: { temp: "hot", flavor: "creamy", sweet: "cheesecake" },
+  customizing: null, // { kind: "menu" | "cake", item, basePrice, optionKey, optionLabel }
 };
 
 function loadCart() {
@@ -289,6 +324,13 @@ const categoryTabs = document.getElementById("category-tabs");
 const resetMenuFilterBtn = document.getElementById("reset-menu-filter");
 const cakesGrid = document.getElementById("cakes-grid");
 const cakeCategoryTabs = document.getElementById("cake-category-tabs");
+const packsGrid = document.getElementById("packs-grid");
+const quizResultEl = document.getElementById("quiz-result");
+const quizStepsEl = document.getElementById("quiz-steps");
+const redeemPointsBox = document.getElementById("redeem-points-box");
+const redeemPointsBtn = document.getElementById("redeem-points-btn");
+const pointsDiscountLine = document.getElementById("points-discount-line");
+const pointsDiscountVal = document.getElementById("points-discount-val");
 
 const cartDrawer = document.getElementById("cart-drawer");
 const cartBackdrop = document.getElementById("cart-backdrop");
@@ -369,6 +411,15 @@ function getItemPrice(item, size) {
   return size === "large" && item.hasSizes ? item.price + item.largeDelta : item.price;
 }
 
+function isItemUnavailable(id) {
+  return state.unavailableIds.includes(id);
+}
+
+function isItemFavorite(id) {
+  const user = window.RuwaStore ? window.RuwaStore.getCurrentUser() : null;
+  return Boolean(user && Array.isArray(user.favorites) && user.favorites.includes(id));
+}
+
 function renderMenu() {
   const query = state.search.trim().toLowerCase();
   const filtered = MENU_ITEMS.filter((item) => {
@@ -392,12 +443,16 @@ function renderMenu() {
     .map((item) => {
       const selectedSize = state.selectedSizes[item.id] || "regular";
       const currentPrice = getItemPrice(item, selectedSize);
+      const soldOut = isItemUnavailable(item.id);
+      const fav = isItemFavorite(item.id);
 
       return `
         <article class="menu-card">
           <div class="menu-card-media">
             <img src="${item.image}" alt="${item.name}" loading="lazy" />
             ${item.badge ? `<span class="item-badge ${item.badgeClass}">${item.badge}</span>` : ""}
+            <button type="button" class="fav-btn ${fav ? "active" : ""}" data-fav-id="${item.id}" aria-label="إضافة للمفضلة">${fav ? "♥" : "♡"}</button>
+            ${soldOut ? `<div class="soldout-overlay">نفذت الكمية مؤقتاً</div>` : ""}
           </div>
           <div class="menu-card-body">
             <div class="menu-card-top">
@@ -418,13 +473,17 @@ function renderMenu() {
             }
             <div class="menu-card-footer">
               <span class="price-tag">${currentPrice} ر.س</span>
-              <button type="button" class="add-to-cart-btn" data-add-id="${item.id}">+ أضف للسلة</button>
+              <div class="card-actions-group">
+                ${item.category !== "bakery" ? `<button type="button" class="customize-mini-btn" data-customize-menu-id="${item.id}" ${soldOut ? "disabled" : ""}>تخصيص</button>` : ""}
+                <button type="button" class="add-to-cart-btn" data-add-id="${item.id}" ${soldOut ? "disabled" : ""}>${soldOut ? "غير متوفر" : "+ أضف"}</button>
+              </div>
             </div>
           </div>
         </article>
       `;
     })
     .join("");
+  if (typeof observeReveals === "function") observeReveals();
 }
 
 // أحداث تصنيفات المنيو والبحث
@@ -459,13 +518,22 @@ resetMenuFilterBtn.addEventListener("click", () => {
 });
 
 menuGrid.addEventListener("click", (e) => {
+  const favBtn = e.target.closest("[data-fav-id]");
+  if (favBtn) {
+    handleToggleFavorite(favBtn.dataset.favId);
+    return;
+  }
   const sizeBtn = e.target.closest(".size-pill");
   if (sizeBtn) {
     state.selectedSizes[sizeBtn.dataset.id] = sizeBtn.dataset.size;
     renderMenu();
     return;
   }
-
+  const customBtn = e.target.closest("[data-customize-menu-id]");
+  if (customBtn) {
+    openCustomizeModal("menu", customBtn.dataset.customizeMenuId);
+    return;
+  }
   const addBtn = e.target.closest(".add-to-cart-btn");
   if (addBtn) {
     addToCart(addBtn.dataset.addId);
@@ -487,11 +555,15 @@ function renderCakes() {
     .map((cake) => {
       const format = state.selectedCakeFormats[cake.id] || "slice";
       const currentPrice = getCakePrice(cake, format);
+      const soldOut = isItemUnavailable(cake.id);
+      const fav = isItemFavorite(cake.id);
       return `
         <article class="menu-card">
           <div class="menu-card-media">
             <img src="${cake.image}" alt="${cake.name}" loading="lazy" />
             ${cake.badge ? `<span class="item-badge ${cake.badgeClass}">${cake.badge}</span>` : ""}
+            <button type="button" class="fav-btn ${fav ? "active" : ""}" data-fav-id="${cake.id}" aria-label="إضافة للمفضلة">${fav ? "♥" : "♡"}</button>
+            ${soldOut ? `<div class="soldout-overlay">نفذت الكمية مؤقتاً</div>` : ""}
           </div>
           <div class="menu-card-body">
             <div class="menu-card-top">
@@ -506,13 +578,17 @@ function renderCakes() {
             </div>
             <div class="menu-card-footer">
               <span class="price-tag">${currentPrice} ر.س</span>
-              <button type="button" class="add-to-cart-btn" data-add-cake-id="${cake.id}">+ أضف للسلة</button>
+              <div class="card-actions-group">
+                <button type="button" class="customize-mini-btn" data-customize-cake-id="${cake.id}" ${soldOut ? "disabled" : ""}>تخصيص</button>
+                <button type="button" class="add-to-cart-btn" data-add-cake-id="${cake.id}" ${soldOut ? "disabled" : ""}>${soldOut ? "غير متوفر" : "+ أضف"}</button>
+              </div>
             </div>
           </div>
         </article>
       `;
     })
     .join("");
+  if (typeof observeReveals === "function") observeReveals();
 }
 
 if (cakeCategoryTabs) {
@@ -532,16 +608,123 @@ if (cakeCategoryTabs) {
 
 if (cakesGrid) {
   cakesGrid.addEventListener("click", (e) => {
+    const favBtn = e.target.closest("[data-fav-id]");
+    if (favBtn) {
+      handleToggleFavorite(favBtn.dataset.favId);
+      return;
+    }
     const formatBtn = e.target.closest("[data-cake-format]");
     if (formatBtn) {
       state.selectedCakeFormats[formatBtn.dataset.cakeId] = formatBtn.dataset.cakeFormat;
       renderCakes();
       return;
     }
+    const customBtn = e.target.closest("[data-customize-cake-id]");
+    if (customBtn) {
+      openCustomizeModal("cake", customBtn.dataset.customizeCakeId);
+      return;
+    }
     const addBtn = e.target.closest("[data-add-cake-id]");
     if (addBtn) {
       addCakeToCart(addBtn.dataset.addCakeId);
     }
+  });
+}
+
+// باقات الجمعات والمناسبات
+function renderPacks() {
+  if (!packsGrid) return;
+  packsGrid.innerHTML = PACK_ITEMS.map((pack) => {
+    const soldOut = isItemUnavailable(pack.id);
+    return `
+      <article class="pack-card">
+        <div class="pack-icon" aria-hidden="true">${pack.icon}</div>
+        <div>
+          <h3 class="menu-card-title">${pack.name}</h3>
+          <p class="menu-card-desc">${pack.desc}</p>
+        </div>
+        <ul class="pack-includes">
+          ${pack.includes.map((line) => `<li>${line}</li>`).join("")}
+        </ul>
+        <div class="menu-card-footer">
+          <span class="price-tag">${pack.price} ر.س</span>
+          <button type="button" class="add-to-cart-btn" data-add-pack-id="${pack.id}" ${soldOut ? "disabled" : ""}>${soldOut ? "غير متوفر" : "+ أضف الباقة"}</button>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+if (packsGrid) {
+  packsGrid.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-add-pack-id]");
+    if (!btn) return;
+    const pack = PACK_ITEMS.find((p) => p.id === btn.dataset.addPackId);
+    if (!pack || isItemUnavailable(pack.id)) return;
+    pushCartEntry({
+      id: pack.id,
+      name: pack.name,
+      image: pack.image,
+      optionKey: "pack",
+      optionLabel: "باقة متكاملة",
+      unitPrice: pack.price,
+    });
+  });
+}
+
+// اختبار اكتشف مشروبك المثالي
+function getQuizRecommendation() {
+  const { temp, flavor, sweet } = state.quiz;
+  let drinkId = "flat-white";
+  if (temp === "hot") {
+    drinkId = flavor === "fruity" ? "v60-ethiopia" : flavor === "matcha" ? "cortado" : "flat-white";
+  } else {
+    drinkId = flavor === "fruity" ? "cold-brew" : flavor === "matcha" ? "iced-matcha" : "iced-spanish";
+  }
+  const cakeId =
+    sweet === "cheesecake"
+      ? "cake-san-sebastian"
+      : sweet === "chocolate"
+      ? "cake-triple-choc"
+      : "cake-pistachio";
+
+  const drink = MENU_ITEMS.find((m) => m.id === drinkId) || MENU_ITEMS[0];
+  const cake = CAKE_ITEMS.find((c) => c.id === cakeId) || CAKE_ITEMS[0];
+  return { drink, cake };
+}
+
+function renderQuizResult() {
+  if (!quizResultEl) return;
+  const { drink, cake } = getQuizRecommendation();
+  const comboPrice = drink.price + cake.price;
+  quizResultEl.innerHTML = `
+    <div>
+      <small>ترشيح باريستا رُواء لك الآن</small>
+      <strong>${drink.name} + ${cake.name}</strong>
+    </div>
+    <button type="button" class="btn btn-gold btn-sm" id="add-quiz-combo-btn">أضف الثنائي للسلة (${comboPrice} ر.س)</button>
+  `;
+}
+
+if (quizStepsEl) {
+  quizStepsEl.addEventListener("click", (e) => {
+    const chip = e.target.closest(".quiz-chip");
+    if (!chip) return;
+    const group = chip.closest("[data-quiz-group]");
+    const key = group.dataset.quizGroup;
+    state.quiz[key] = chip.dataset.quizVal;
+    group.querySelectorAll(".quiz-chip").forEach((c) => c.classList.remove("active"));
+    chip.classList.add("active");
+    renderQuizResult();
+  });
+}
+
+if (quizResultEl) {
+  quizResultEl.addEventListener("click", (e) => {
+    if (!e.target.closest("#add-quiz-combo-btn")) return;
+    const { drink, cake } = getQuizRecommendation();
+    addToCart(drink.id);
+    addCakeToCart(cake.id);
   });
 }
 
@@ -567,6 +750,11 @@ function pushCartEntry({ id, name, image, optionKey, optionLabel, unitPrice }) {
   orderSuccessEl.classList.add("hidden");
   saveCart();
   renderCart();
+  if (cartCountEl) {
+    cartCountEl.classList.remove("bump");
+    void cartCountEl.offsetWidth;
+    cartCountEl.classList.add("bump");
+  }
   showToast(`تمت إضافة "${name} (${optionLabel})" إلى السلة`);
 }
 
@@ -656,12 +844,38 @@ function renderCart() {
 
   const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
   const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+
+  const currentUser = window.RuwaStore ? window.RuwaStore.getCurrentUser() : null;
+  if (redeemPointsBox) {
+    if (currentUser) {
+      redeemPointsBox.classList.remove("hidden");
+      const pts = Number(currentUser.points || 0);
+      document.getElementById("redeem-sub").textContent = `رصيدك الحالي: ${pts} نقطة`;
+      redeemPointsBtn.disabled = pts < 50;
+      redeemPointsBtn.textContent = state.redeemPoints
+        ? "إلغاء خصم النقاط"
+        : pts >= 50
+        ? "استبدال 50 نقطة (-15 ر.س)"
+        : `تحتاج ${50 - pts} نقطة`;
+    } else {
+      state.redeemPoints = false;
+      redeemPointsBox.classList.add("hidden");
+    }
+  }
+
+  const pointsDiscount = state.redeemPoints && currentUser && Number(currentUser.points || 0) >= 50
+    ? Math.min(15, Math.max(0, subtotal - discount))
+    : 0;
   const deliveryFee = state.fulfillment === "delivery" ? (subtotal >= 80 ? 0 : 12) : 0;
-  const finalTotal = Math.max(0, subtotal - discount + deliveryFee);
+  const finalTotal = Math.max(0, subtotal - discount - pointsDiscount + deliveryFee);
 
   subtotalVal.textContent = `${subtotal} ر.س`;
   discountLine.classList.toggle("hidden", !state.promoApplied);
   discountVal.textContent = `-${discount} ر.س`;
+  if (pointsDiscountLine) {
+    pointsDiscountLine.classList.toggle("hidden", pointsDiscount <= 0);
+    pointsDiscountVal.textContent = `-${pointsDiscount} ر.س`;
+  }
   deliveryVal.textContent =
     state.fulfillment === "pickup" ? "مجاناً" : deliveryFee === 0 ? "مجاناً (فوق 80 ر.س)" : `${deliveryFee} ر.س`;
   totalVal.textContent = `${finalTotal} ر.س`;
@@ -730,13 +944,16 @@ checkoutForm.addEventListener("submit", async (e) => {
   if (!customerName || state.cart.length === 0) return;
 
   const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
-  const discount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+  const promoDiscount = state.promoApplied ? Math.round(subtotal * 0.1) : 0;
+  const currentUser = window.RuwaStore ? window.RuwaStore.getCurrentUser() : null;
+  const canRedeem = state.redeemPoints && currentUser && Number(currentUser.points || 0) >= 50;
+  const pointsDiscount = canRedeem ? Math.min(15, Math.max(0, subtotal - promoDiscount)) : 0;
+  const discount = promoDiscount + pointsDiscount;
   const deliveryFee = state.fulfillment === "delivery" ? (subtotal >= 80 ? 0 : 12) : 0;
   const total = Math.max(0, subtotal - discount + deliveryFee);
   const orderNum = `#RW-${Math.floor(1000 + Math.random() * 9000)}`;
 
   if (window.RuwaStore) {
-    const currentUser = window.RuwaStore.getCurrentUser();
     const created = await window.RuwaStore.createOrder({
       orderNumber: orderNum,
       userId: currentUser ? currentUser.id : null,
@@ -752,9 +969,11 @@ checkoutForm.addEventListener("submit", async (e) => {
       discount,
       deliveryFee,
       total,
+      pointsUsed: canRedeem ? 50 : 0,
       promoCode: state.promoApplied ? "RUWA10" : "",
     });
     state.activeOrderId = created.id;
+    state.redeemPoints = false;
     syncAccountUI();
   }
 
@@ -962,6 +1181,7 @@ function switchProfileTab(tabName) {
     t.classList.toggle("active", active);
   });
   document.getElementById("profile-orders-panel").classList.toggle("hidden", tabName !== "orders");
+  document.getElementById("profile-favorites-panel").classList.toggle("hidden", tabName !== "favorites");
   document.getElementById("profile-reservations-panel").classList.toggle("hidden", tabName !== "reservations");
   document.getElementById("profile-settings-panel").classList.toggle("hidden", tabName !== "settings");
 }
@@ -1042,6 +1262,33 @@ async function renderMemberHistory(user) {
         `;
       })
       .join("");
+  }
+
+  const myFavoritesList = document.getElementById("my-favorites-list");
+  if (myFavoritesList) {
+    const favIds = Array.isArray(user.favorites) ? user.favorites : [];
+    const allItems = [...MENU_ITEMS, ...CAKE_ITEMS];
+    const favItems = allItems.filter((item) => favIds.includes(item.id));
+    if (favItems.length === 0) {
+      myFavoritesList.innerHTML = `<div class="empty-history">اضغط على أيقونة القلب ♡ في أي مشروب أو كيكة لحفظها هنا.</div>`;
+    } else {
+      myFavoritesList.innerHTML = favItems
+        .map(
+          (item) => `
+          <div class="history-card">
+            <div class="history-card-top">
+              <strong>${escapeText(item.name)}</strong>
+              <span>${item.price} ر.س</span>
+            </div>
+            <div class="history-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-fav-remove="${escapeText(item.id)}">إزالة ♥</button>
+              <button type="button" class="btn btn-primary btn-sm" data-fav-add="${escapeText(item.id)}">+ أضف للسلة</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
   }
 }
 
@@ -1241,21 +1488,256 @@ if (accountBtn) {
   });
 }
 
+// استبدال نقاط الولاء في السلة
+if (redeemPointsBtn) {
+  redeemPointsBtn.addEventListener("click", () => {
+    state.redeemPoints = !state.redeemPoints;
+    renderCart();
+  });
+}
+
+// المفضلة ♥
+async function handleToggleFavorite(itemId) {
+  if (!window.RuwaStore) return;
+  const user = window.RuwaStore.getCurrentUser();
+  if (!user) {
+    showToast("سجّل دخولك أولاً لحفظ أصنافك المفضلة");
+    openAccountModal("login");
+    return;
+  }
+  await window.RuwaStore.toggleFavorite(user.id, itemId);
+  renderMenu();
+  renderCakes();
+  syncAccountUI();
+}
+
+const myFavoritesListEl = document.getElementById("my-favorites-list");
+if (myFavoritesListEl) {
+  myFavoritesListEl.addEventListener("click", async (e) => {
+    const rmBtn = e.target.closest("[data-fav-remove]");
+    if (rmBtn) {
+      await handleToggleFavorite(rmBtn.dataset.favRemove);
+      return;
+    }
+    const addBtn = e.target.closest("[data-fav-add]");
+    if (addBtn) {
+      const id = addBtn.dataset.favAdd;
+      if (MENU_ITEMS.some((m) => m.id === id)) addToCart(id);
+      else addCakeToCart(id);
+    }
+  });
+}
+
+// نافذة تخصيص المشروب والكتابة على الكيكة
+const customizeModal = document.getElementById("customize-modal");
+const customizeBackdrop = document.getElementById("customize-backdrop");
+const closeCustomBtn = document.getElementById("close-custom-btn");
+const customizeForm = document.getElementById("customize-form");
+const customDrinkFields = document.getElementById("custom-drink-fields");
+const customCakeFields = document.getElementById("custom-cake-fields");
+const customLivePrice = document.getElementById("custom-live-price");
+
+function computeCustomPrice() {
+  if (!state.customizing) return 0;
+  let total = state.customizing.basePrice;
+  if (state.customizing.kind === "menu") {
+    const milk = customizeForm.querySelector('input[name="custom-milk"]:checked');
+    if (milk) total += Number(milk.dataset.extra || 0);
+    customizeForm.querySelectorAll('input[name="custom-addon"]:checked').forEach((cb) => {
+      total += Number(cb.dataset.extra || 0);
+    });
+  } else {
+    const sauce = document.getElementById("custom-extra-sauce");
+    if (sauce && sauce.checked) total += Number(sauce.dataset.extra || 0);
+  }
+  return total;
+}
+
+function openCustomizeModal(kind, itemId) {
+  if (!customizeModal) return;
+  const item =
+    kind === "menu"
+      ? MENU_ITEMS.find((m) => m.id === itemId)
+      : CAKE_ITEMS.find((c) => c.id === itemId);
+  if (!item || isItemUnavailable(item.id)) return;
+
+  const optionKey =
+    kind === "menu"
+      ? item.hasSizes
+        ? state.selectedSizes[item.id] || "regular"
+        : "standard"
+      : state.selectedCakeFormats[item.id] || "slice";
+
+  const optionLabel =
+    kind === "menu"
+      ? optionKey === "large"
+        ? "كبير"
+        : optionKey === "regular"
+        ? "وسط"
+        : "حجم موحد"
+      : optionKey === "whole"
+      ? "كيكة كاملة"
+      : "قطعة";
+
+  const basePrice =
+    kind === "menu" ? getItemPrice(item, optionKey) : getCakePrice(item, optionKey);
+
+  state.customizing = { kind, item, basePrice, optionKey, optionLabel };
+  customizeForm.reset();
+
+  document.getElementById("custom-title").textContent = `تخصيص: ${item.name}`;
+  document.getElementById("custom-subtitle").textContent = `${optionLabel} • السعر الأساسي ${basePrice} ر.س`;
+
+  customDrinkFields.classList.toggle("hidden", kind !== "menu");
+  customCakeFields.classList.toggle("hidden", kind !== "cake");
+  customLivePrice.textContent = `${computeCustomPrice()} ر.س`;
+
+  customizeModal.classList.remove("hidden");
+  customizeBackdrop.classList.remove("hidden");
+}
+
+function closeCustomizeModal() {
+  if (!customizeModal) return;
+  customizeModal.classList.add("hidden");
+  customizeBackdrop.classList.add("hidden");
+  state.customizing = null;
+}
+
+if (customizeForm) {
+  customizeForm.addEventListener("change", () => {
+    customLivePrice.textContent = `${computeCustomPrice()} ر.س`;
+  });
+
+  customizeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!state.customizing) return;
+
+    const { kind, item, optionKey, optionLabel } = state.customizing;
+    const notes = [optionLabel];
+
+    if (kind === "menu") {
+      const milk = customizeForm.querySelector('input[name="custom-milk"]:checked');
+      const sugar = customizeForm.querySelector('input[name="custom-sugar"]:checked');
+      if (milk) notes.push(milk.value);
+      if (sugar) notes.push(sugar.value);
+      customizeForm.querySelectorAll('input[name="custom-addon"]:checked').forEach((cb) => {
+        notes.push(cb.value);
+      });
+    } else {
+      const cakeNote = document.getElementById("custom-cake-note").value.trim();
+      const candles = document.getElementById("custom-candles");
+      const sauce = document.getElementById("custom-extra-sauce");
+      if (cakeNote) notes.push(`عبارة: ${cakeNote}`);
+      if (candles && candles.checked) notes.push("مع شموع");
+      if (sauce && sauce.checked) notes.push("صوص شوكولاتة");
+    }
+
+    const finalPrice = computeCustomPrice();
+    const labelStr = notes.join(" • ");
+    pushCartEntry({
+      id: item.id,
+      name: item.name,
+      image: item.image,
+      optionKey: `${optionKey}_${Date.now()}`,
+      optionLabel: labelStr,
+      unitPrice: finalPrice,
+    });
+    closeCustomizeModal();
+  });
+
+  closeCustomBtn.addEventListener("click", closeCustomizeModal);
+  customizeBackdrop.addEventListener("click", closeCustomizeModal);
+}
+
+// انميشن التمرير وظهور العناصر بسلاسة
+const scrollProgressEl = document.getElementById("scroll-progress");
+const siteHeaderEl = document.querySelector(".site-header");
+
+function updateScrollChrome() {
+  const scrollTop = window.scrollY || document.documentElement.scrollTop;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  if (scrollProgressEl && docHeight > 0) {
+    const pct = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+    scrollProgressEl.style.width = `${pct}%`;
+  }
+  if (siteHeaderEl) {
+    siteHeaderEl.classList.toggle("scrolled", scrollTop > 24);
+  }
+}
+
+window.addEventListener("scroll", updateScrollChrome, { passive: true });
+updateScrollChrome();
+
+let revealObserver = null;
+if ("IntersectionObserver" in window) {
+  revealObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+  );
+}
+
+function observeReveals() {
+  const targets = document.querySelectorAll(
+    ".story-media, .story-content, .quiz-banner, .menu-card, .pack-card, .reserve-card, .visit-card"
+  );
+  targets.forEach((el, idx) => {
+    if (el.classList.contains("is-visible")) return;
+    el.classList.add("reveal-ready");
+    if (el.classList.contains("menu-card") || el.classList.contains("pack-card")) {
+      el.style.setProperty("--reveal-delay", `${(idx % 4) * 70}ms`);
+    }
+    if (revealObserver) {
+      revealObserver.observe(el);
+    } else {
+      el.classList.add("is-visible");
+    }
+  });
+}
+
 // تشغيل أولي
+async function refreshAvailability() {
+  if (!window.RuwaStore) return;
+  const snapshot = await window.RuwaStore.getState();
+  state.unavailableIds = Array.isArray(snapshot.unavailableIds) ? snapshot.unavailableIds : [];
+  renderMenu();
+  renderCakes();
+  renderPacks();
+  observeReveals();
+}
+
 renderMenu();
 renderCakes();
+renderPacks();
+renderQuizResult();
 renderCart();
 syncAccountUI();
+observeReveals();
+refreshAvailability();
 
-// متابعة حالة الطلب النشط وسجل الحساب مباشرة
+// متابعة حالة الطلب النشط وتوفر الأصناف وسجل الحساب مباشرة
 if (window.RuwaStore) {
   window.RuwaStore.subscribe(async () => {
+    const latest = await window.RuwaStore.getState();
+    const nextUnavail = Array.isArray(latest.unavailableIds) ? latest.unavailableIds : [];
+    if (JSON.stringify(nextUnavail) !== JSON.stringify(state.unavailableIds)) {
+      state.unavailableIds = nextUnavail;
+      renderMenu();
+      renderCakes();
+      renderPacks();
+    }
+
     const user = window.RuwaStore.getCurrentUser();
     if (user && accountModal && !accountModal.classList.contains("hidden")) {
       renderMemberHistory(user);
     }
     if (!state.activeOrderId || orderSuccessEl.classList.contains("hidden")) return;
-    const latest = await window.RuwaStore.getState();
     const found = latest.orders.find((o) => o.id === state.activeOrderId);
     if (found) {
       updateLiveOrderBadge(found.status, found.fulfillment);

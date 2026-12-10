@@ -3,6 +3,7 @@
   const RESERVATIONS_KEY = "ruwa_cafe_reservations_v1";
   const USERS_KEY = "ruwa_cafe_users_v1";
   const SESSION_KEY = "ruwa_cafe_current_user_v1";
+  const UNAVAILABLE_KEY = "ruwa_cafe_unavailable_v1";
   const CHANNEL_NAME = "ruwa_cafe_live_sync";
 
   const ORDER_STATUS_LABELS = {
@@ -141,10 +142,14 @@
         if (Array.isArray(remote.users)) {
           writeLocal(USERS_KEY, remote.users);
         }
+        if (Array.isArray(remote.unavailableIds)) {
+          writeLocal(UNAVAILABLE_KEY, remote.unavailableIds);
+        }
         return {
           orders: remote.orders,
           reservations: remote.reservations,
           users: remote.users || [],
+          unavailableIds: remote.unavailableIds || [],
           mode: "server",
         };
       }
@@ -153,6 +158,7 @@
       orders: readLocal(ORDERS_KEY),
       reservations: readLocal(RESERVATIONS_KEY),
       users: readLocal(USERS_KEY),
+      unavailableIds: readLocal(UNAVAILABLE_KEY),
       mode: "browser",
     };
   }
@@ -371,7 +377,8 @@
     }
 
     if (order.userId) {
-      await addLoyaltyPoints(order.userId, 10);
+      const pointsDelta = 10 - Number(payload.pointsUsed || 0);
+      await addLoyaltyPoints(order.userId, pointsDelta);
     }
 
     return order;
@@ -456,13 +463,45 @@
     return reservations;
   }
 
+  async function toggleFavorite(userId, itemId) {
+    if (!userId || !itemId) return null;
+    const users = readLocal(USERS_KEY);
+    const target = users.find((u) => u.id === userId);
+    if (!target) return null;
+    const currentFavs = Array.isArray(target.favorites) ? target.favorites : [];
+    const exists = currentFavs.includes(itemId);
+    const nextFavs = exists ? currentFavs.filter((id) => id !== itemId) : [...currentFavs, itemId];
+    return updateUserProfile(userId, { favorites: nextFavs });
+  }
+
+  function getUnavailableIds() {
+    return readLocal(UNAVAILABLE_KEY);
+  }
+
+  async function toggleItemAvailability(itemId) {
+    const current = readLocal(UNAVAILABLE_KEY);
+    const exists = current.includes(itemId);
+    const next = exists ? current.filter((id) => id !== itemId) : [...current, itemId];
+    writeLocal(UNAVAILABLE_KEY, next);
+    notifyPeers("availability_updated");
+
+    if (canUseHttpApi) {
+      await apiRequest("/api/availability", {
+        method: "PATCH",
+        body: JSON.stringify({ unavailableIds: next }),
+      });
+    }
+    return next;
+  }
+
   function subscribe(callback, pollMs = 2000) {
     const onStorage = (e) => {
       if (
         e.key === ORDERS_KEY ||
         e.key === RESERVATIONS_KEY ||
         e.key === USERS_KEY ||
-        e.key === SESSION_KEY
+        e.key === SESSION_KEY ||
+        e.key === UNAVAILABLE_KEY
       ) {
         callback();
       }
@@ -495,6 +534,9 @@
     loginUser,
     recoverUser,
     updateUserProfile,
+    toggleFavorite,
+    getUnavailableIds,
+    toggleItemAvailability,
     logoutUser,
     createOrder,
     updateOrderStatus,

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <!-- Header / Navigation -->
   <header class="site-header" id="top">
     <div class="container header-inner">
@@ -32,8 +33,8 @@
         <a href="#story">قصتنا</a>
         <a href="#menu">المنيو</a>
         <a href="#cakes">قسم الكيك</a>
+        <a href="#packs">الباقات</a>
         <a href="#reserve">حجز طاولة</a>
-        <a href="#visit">الفروع والأوقات</a>
       </nav>
 
       <div class="header-actions">
@@ -247,6 +248,43 @@
           </div>
         </div>
 
+        <!-- Coffee & Cake Recommender Quiz -->
+        <div class="quiz-banner" id="quiz-banner">
+          <div class="quiz-head">
+            <div>
+              <span class="section-tag">اختبار 10 ثوانٍ</span>
+              <h3>محتار ايش تطلب؟ خلّنا نرشّح لك الثنائي المثالي</h3>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm hidden" id="quiz-reset-btn">إعادة الاختبار</button>
+          </div>
+          <div class="quiz-steps" id="quiz-steps">
+            <div class="quiz-step">
+              <span class="quiz-label">1. الجو اليوم:</span>
+              <div class="quiz-chips" data-quiz-group="temp">
+                <button type="button" class="quiz-chip active" data-quiz-val="hot">ساخن ومخملي</button>
+                <button type="button" class="quiz-chip" data-quiz-val="cold">بارد ومنعش</button>
+              </div>
+            </div>
+            <div class="quiz-step">
+              <span class="quiz-label">2. النكهة الأقرب لك:</span>
+              <div class="quiz-chips" data-quiz-group="flavor">
+                <button type="button" class="quiz-chip active" data-quiz-val="creamy">كريمي متوازن</button>
+                <button type="button" class="quiz-chip" data-quiz-val="fruity">فاكهي وعطري</button>
+                <button type="button" class="quiz-chip" data-quiz-val="matcha">ماتشا / حلاوة ناعمة</button>
+              </div>
+            </div>
+            <div class="quiz-step">
+              <span class="quiz-label">3. مع أي نوع كيك؟</span>
+              <div class="quiz-chips" data-quiz-group="sweet">
+                <button type="button" class="quiz-chip active" data-quiz-val="cheesecake">تشيز كيك</button>
+                <button type="button" class="quiz-chip" data-quiz-val="chocolate">شوكولاتة</button>
+                <button type="button" class="quiz-chip" data-quiz-val="classic">فستق أو عسل</button>
+              </div>
+            </div>
+          </div>
+          <div class="quiz-result" id="quiz-result"></div>
+        </div>
+
         <!-- Category Tabs -->
         <div class="category-tabs" id="category-tabs" role="tablist" aria-label="تصنيفات المنيو">
           <button type="button" class="cat-btn active" data-category="all" role="tab" aria-selected="true">الكل (8)</button>
@@ -289,6 +327,20 @@
         </div>
 
         <div class="menu-grid" id="cakes-grid"></div>
+      </div>
+    </section>
+
+    <!-- Gathering Boxes & Packs Section -->
+    <section class="packs-section section-pad" id="packs">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-tag">للاجتماعات والمناسبات</span>
+            <h2>باقات وبوكسات الجمعات</h2>
+            <p>جهّز جلستك أو اجتماعك ببوكسات قهوة مختصة ومخبوزات وكيك بأسعار أوفر.</p>
+          </div>
+        </div>
+        <div class="packs-grid" id="packs-grid"></div>
       </div>
     </section>
 
@@ -454,8 +506,8 @@
         <a href="#story">قصتنا</a>
         <a href="#menu">قائمة المشروبات</a>
         <a href="#cakes">قسم الكيك</a>
+        <a href="#packs">باقات الجمعات</a>
         <a href="#reserve">حجز الطاولات</a>
-        <a href="#visit">أوقات العمل</a>
         <a href="admin.html" target="_blank">لوحة إدارة الطلبات</a>
       </div>
 
@@ -518,6 +570,14 @@
       </div>
       <div class="promo-msg hidden" id="promo-msg"></div>
 
+      <div class="redeem-box hidden" id="redeem-points-box">
+        <div>
+          <strong id="redeem-title">استبدال نقاط الولاء</strong>
+          <small id="redeem-sub">لديك 0 نقطة</small>
+        </div>
+        <button type="button" class="btn btn-gold btn-sm" id="redeem-points-btn">استبدال 50 نقطة (-15 ر.س)</button>
+      </div>
+
       <div class="totals-box">
         <div class="total-line">
           <span>المجموع الفرعي</span>
@@ -526,6 +586,10 @@
         <div class="total-line discount-line hidden" id="discount-line">
           <span>الخصم (10%)</span>
           <span id="discount-val">-0 ر.س</span>
+        </div>
+        <div class="total-line discount-line hidden" id="points-discount-line">
+          <span>خصم النقاط (50 نقطة)</span>
+          <span id="points-discount-val">-15 ر.س</span>
         </div>
         <div class="total-line" id="delivery-line">
           <span>رسوم التوصيل</span>
@@ -665,14 +729,19 @@
           </div>
         </div>
 
-        <div class="profile-tabs" role="tablist">
+        <div class="profile-tabs four-tabs" role="tablist">
           <button type="button" class="profile-tab active" data-profile-tab="orders">طلباتي</button>
+          <button type="button" class="profile-tab" data-profile-tab="favorites">المفضلة ♥</button>
           <button type="button" class="profile-tab" data-profile-tab="reservations">حجوزاتي</button>
-          <button type="button" class="profile-tab" data-profile-tab="settings">تعديل بياناتي</button>
+          <button type="button" class="profile-tab" data-profile-tab="settings">بياناتي</button>
         </div>
 
         <div id="profile-orders-panel" class="profile-panel">
           <div id="my-orders-list" class="history-list"></div>
+        </div>
+
+        <div id="profile-favorites-panel" class="profile-panel hidden">
+          <div id="my-favorites-list" class="history-list"></div>
         </div>
 
         <div id="profile-reservations-panel" class="profile-panel hidden">
@@ -704,6 +773,70 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <!-- Customize Drink / Cake Modal -->
+  <div class="modal-backdrop hidden" id="customize-backdrop" aria-hidden="true"></div>
+  <section class="account-modal hidden" id="customize-modal" role="dialog" aria-modal="true" aria-labelledby="custom-title">
+    <div class="modal-header">
+      <div>
+        <h3 id="custom-title">تخصيص الطلب</h3>
+        <small id="custom-subtitle">اختر الإضافات المناسبة لذوقك</small>
+      </div>
+      <button type="button" class="close-drawer" id="close-custom-btn" aria-label="إغلاق نافذة التخصيص">✕</button>
+    </div>
+
+    <form id="customize-form" class="modal-body auth-form">
+      <!-- Drink options -->
+      <div id="custom-drink-fields" class="hidden">
+        <div class="form-group">
+          <label>نوع الحليب</label>
+          <div class="seating-options">
+            <label class="seat-chip"><input type="radio" name="custom-milk" value="حليب طازج" data-extra="0" checked /><span>حليب طازج</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-milk" value="حليب شوفان" data-extra="4" /><span>حليب شوفان (+4 ر.س)</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-milk" value="حليب لوز" data-extra="4" /><span>حليب لوز (+4 ر.س)</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-milk" value="بدون حليب" data-extra="0" /><span>بدون حليب</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>درجة الحلاوة</label>
+          <div class="seating-options">
+            <label class="seat-chip"><input type="radio" name="custom-sugar" value="بدون سكر" /><span>بدون سكر</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-sugar" value="سكر خفيف" /><span>سكر خفيف</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-sugar" value="سكر عادي" checked /><span>عادي</span></label>
+            <label class="seat-chip"><input type="radio" name="custom-sugar" value="حالي" /><span>حالي</span></label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>إضافات اختيارية</label>
+          <div class="seating-options">
+            <label class="seat-chip"><input type="checkbox" name="custom-addon" value="شوت إسبريسو إضافي" data-extra="5" /><span>شوت إسبريسو (+5 ر.س)</span></label>
+            <label class="seat-chip"><input type="checkbox" name="custom-addon" value="نكهة فانيليا" data-extra="3" /><span>فانيليا (+3 ر.س)</span></label>
+            <label class="seat-chip"><input type="checkbox" name="custom-addon" value="صوص كراميل" data-extra="3" /><span>كراميل (+3 ر.س)</span></label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cake options -->
+      <div id="custom-cake-fields" class="hidden">
+        <div class="form-group">
+          <label for="custom-cake-note">عبارة التهنئة على الكيكة (اختياري)</label>
+          <input type="text" id="custom-cake-note" placeholder="مثال: كل عام وأنت بخير / مبروك التخرج" maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label>إضافات التقديم</label>
+          <div class="seating-options">
+            <label class="seat-chip"><input type="checkbox" id="custom-candles" value="شموع احتفالية مجاناً" /><span>شموع احتفالية (مجاناً)</span></label>
+            <label class="seat-chip"><input type="checkbox" id="custom-extra-sauce" value="صوص شوكولاتة إضافي" data-extra="4" /><span>صوص شوكولاتة إضافي (+4 ر.س)</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="custom-footer-bar">
+        <strong id="custom-live-price">0 ر.س</strong>
+        <button type="submit" class="btn btn-primary btn-lg">تأكيد الإضافة للسلة</button>
+      </div>
+    </form>
   </section>
 
   <!-- Toast Notification -->

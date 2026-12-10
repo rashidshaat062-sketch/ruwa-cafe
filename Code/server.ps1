@@ -40,10 +40,15 @@ function Read-CafeData {
   if ($parsed.users) {
     foreach ($u in @($parsed.users)) { [void]$usersList.Add($u) }
   }
+  $unavailList = [System.Collections.ArrayList]::new()
+  if ($parsed.unavailableIds) {
+    foreach ($id in @($parsed.unavailableIds)) { [void]$unavailList.Add($id) }
+  }
   return @{
     orders = $ordersList
     reservations = $resList
     users = $usersList
+    unavailableIds = $unavailList
   }
 }
 
@@ -52,6 +57,7 @@ function Save-CafeData($data) {
     orders = @($data.orders)
     reservations = @($data.reservations)
     users = @($data.users)
+    unavailableIds = @($data.unavailableIds)
   }
   $json = ConvertTo-Json -InputObject $payload -Depth 10
   [System.IO.File]::WriteAllText($DataFile, $json, [System.Text.UTF8Encoding]::new($false))
@@ -116,7 +122,21 @@ try {
           orders = @($data.orders)
           reservations = @($data.reservations)
           users = @($data.users)
+          unavailableIds = @($data.unavailableIds)
         })
+        continue
+      }
+
+      if ($path -eq "/api/availability" -and ($req.HttpMethod -eq "POST" -or $req.HttpMethod -eq "PATCH")) {
+        $body = Read-JsonBody $req
+        $data = Read-CafeData
+        $unavailList = [System.Collections.ArrayList]::new()
+        if ($body.unavailableIds) {
+          foreach ($id in @($body.unavailableIds)) { [void]$unavailList.Add($id) }
+        }
+        $data.unavailableIds = $unavailList
+        Save-CafeData $data
+        Send-Json $res 200 ([ordered]@{ ok = $true; unavailableIds = @($data.unavailableIds) })
         continue
       }
 
